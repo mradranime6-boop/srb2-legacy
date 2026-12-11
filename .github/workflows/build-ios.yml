@@ -1,0 +1,29 @@
+name: Build SRB2 iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run iOS build script
+        run: |
+          chmod +x build-ios.sh
+          ./build-ios.sh
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          APP_PATH=$(find . -name "*.app" -type d | head -n 1)
+          cp -R "$APP_PATH" Payload/
+          zip -r SRB2-iOS.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SRB2-iOS-IPA
+          path: SRB2-iOS.ipa
